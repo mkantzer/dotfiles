@@ -14,6 +14,7 @@ in
     enable = true;
     extraConfig = ''
       IdentityAgent "${agentSock}"
+      SetEnv TERM=xterm-256color
     '';
     enableDefaultConfig = false;
     settings."*" = {
