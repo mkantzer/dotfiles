@@ -1,1 +1,1 @@
-{{ op://<vault>/homeAsstPi-restic/repository }}
+gs:{{ op://Personal/Home Assistant/Restic Backups/bucket }}:/homeAsstPi

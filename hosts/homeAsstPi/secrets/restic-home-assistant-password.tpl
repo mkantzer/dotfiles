@@ -1,1 +1,1 @@
-{{ op://<vault>/homeAsstPi-restic/password }}
+{{ op://Personal/Home Assistant/Restic Backups/password }}

@@ -1,1 +1,1 @@
-{{ op://<vault>/homeAsstPi-matter-hub/token }}
+{{ op://Personal/Home Assistant/Matter/hub-token }}
