@@ -34,7 +34,7 @@ On a Mac with `nix.linux-builder.enable`, build and flash the image (it has the 
 ```bash
 nix build .#packages.aarch64-linux.homeAsstPi-sdImage
 diskutil list external   # find /dev/diskN; it is erased
-diskutil unmountDisk /dev/diskN && sudo dd if="$(echo result/sd-image/*.img)" of=/dev/rdiskN bs=4m && diskutil eject /dev/diskN
+diskutil unmountDisk /dev/diskN && sudo /bin/dd if="$(echo result/sd-image/*.img)" of=/dev/rdiskN bs=4m && diskutil eject /dev/diskN
 ```
 
 Boot the Pi, then:
