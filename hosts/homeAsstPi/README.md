@@ -3,9 +3,6 @@
 Raspberry Pi 4 running Home Assistant as the hub for the house. Apple Home and Google Home are the apps people use
 day to day. Home Assistant is the single place devices are integrated and automations are kept.
 
-Statements marked [I] are inferred and [U] are unverified; check them on the first install. Everything else describes
-what this repository configures.
-
 - [§1 Overview](#1-overview)
 - [§2 Glossary](#2-glossary)
 - [§3 First install](#3-first-install)
@@ -38,27 +35,6 @@ What is declared where:
 | Matter fabric and pairings | `/var/lib/private/matterjs-server`, `/var/lib/private/home-assistant-matter-hub` | The Matter integration and Hub UI; protected by backups only |
 | Secrets | 1Password; templates with references only in `hosts/homeAsstPi/secrets/` | `push-secrets.sh` from a Mac (§5) |
 
-Device paths into Home Assistant:
-
-| Devices | Integration | Exposed to Apple Home and Google Home through |
-|---|---|---|
-| Matter devices (Wi-Fi or Thread) | Matter | Matter multi-admin: shared from Home Assistant to each app |
-| Hue | Hue (local, through the Hue Bridge) | Matter Hub bridge |
-| Nest | Nest (Google Device Access, cloud) | Already in Google Home; Matter Hub bridge for Apple Home |
-| Abode lights | Abode | Matter Hub bridge |
-| Roborock vacuum | Roborock | Matter Hub bridge |
-| Levoit humidifiers | VeSync | Matter Hub bridge |
-
-## 2. Glossary
-
-| Term | Meaning |
-|---|---|
-| Border router | Device that routes between Thread and the home network. Here: the Apple TV. |
-| Bridge | A Matter Hub bridge: a virtual Matter device that presents a set of Home Assistant entities to Apple Home and Google Home. |
-| Fabric | One Matter controller's network of paired devices. A device can join several fabrics (multi-admin). |
-| Package | A Home Assistant YAML file under `/config/packages`, holding any mix of automations, scripts, helpers and sensors. |
-| Rebuild | `sudo nixos-rebuild switch --flake ~/.config/dotfiles` on the Pi. |
-| Secret template | A file in `hosts/homeAsstPi/secrets/` holding 1Password references instead of values. |
 
 ## 3. First install
 
@@ -72,7 +48,7 @@ Device paths into Home Assistant:
 
 ### 3.2 Build the image
 
-On a Mac with `nix.linux-builder.enable` (set on `mikeBook`), from the repo:
+On a Mac with `nix.linux-builder.enable`, from the repo:
 
 ```bash
 nix build .#packages.aarch64-linux.homeAsstPi-sdImage
