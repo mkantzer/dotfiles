@@ -4,6 +4,7 @@
   imports = [
     ../shared
     ../features
+    ./home-assistant.nix
     ./locale.nix
   ];
 

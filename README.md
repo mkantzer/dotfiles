@@ -8,6 +8,7 @@ Configuring all my nonsense with [Nix](https://nixos.org): [nix-darwin](https://
 |------------|------------------------------|-------------------------------------|
 | `mikeBook` | nix-darwin, `aarch64-darwin` | Personal laptop                     |
 | `workBook` | nix-darwin, `aarch64-darwin` | Work laptop; adds the work features |
+| `homeAsstPi` | NixOS, `aarch64-linux`     | Raspberry Pi 4 running Home Assistant; see [its README](hosts/homeAsstPi/README.md) |
 
 ## Everyday commands
 
@@ -80,6 +81,10 @@ To switch a feature off, delete its line or set it to `false`. Then rebuild.
 | `my.firefox.enable`  | both      | Firefox, managed by home-manager                                                                                                   |
 | `my.fonts.enable`    | both      | System-wide fonts (Fira Code Nerd Font, JetBrains Mono, emoji, …)                                                                  |
 | `my.homebrew.enable` | macOS     | Homebrew via nix-homebrew, with the cask and brew lists                                                                            |
+| `my.homeAssistant.enable` | NixOS | Home Assistant in a Podman container, with Nix-managed `configuration.yaml` and YAML packages |
+| `my.homeAssistant.matterServer.enable` | NixOS | Matter server (matterjs-server) for Home Assistant, with the host networking Thread needs |
+| `my.homeAssistant.matterHub.enable` | NixOS | Matter Hub: Home Assistant devices bridged to Apple Home and Google Home |
+| `my.homeAssistant.backup.enable` | NixOS | Nightly restic backups of the Home Assistant and Matter state |
 | `my.k8s.enable`      | both      | helmfile and the `kcy` / `kce` fish helpers                                                                                        |
 | `my.kitty.enable`    | both      | kitty terminal and its config                                                                                                      |
 | `my.openscad.enable` | both      | OpenSCAD                                                                                                                           |
