@@ -50,6 +50,7 @@ let
     "restic-home-assistant-repository".path = cfg.backup.repositoryFile;
     "restic-home-assistant-password".path = cfg.backup.passwordFile;
     "restic-home-assistant-env".path = cfg.backup.environmentFile;
+    "restic-home-assistant-gcs-key.json".path = cfg.backup.gcsKeyFile;
   };
 
   installSecretPath = "/run/current-system/sw/bin/install-home-assistant-secret";
@@ -145,7 +146,12 @@ in
       environmentFile = lib.mkOption {
         type = lib.types.str;
         default = "/var/lib/secrets/restic-home-assistant-env";
-        description = "Optional systemd EnvironmentFile with backend credentials, such as AWS_ACCESS_KEY_ID.";
+        description = "systemd EnvironmentFile with GOOGLE_PROJECT_ID. The backup is skipped until it exists.";
+      };
+      gcsKeyFile = lib.mkOption {
+        type = lib.types.str;
+        default = "/var/lib/secrets/restic-home-assistant-gcs-key.json";
+        description = "GCS service-account key (JSON). The backup is skipped until it exists.";
       };
     };
   };
@@ -181,6 +187,26 @@ in
 
         networking.firewall.allowedTCPPorts = [ 8123 ];
 
+        # Removes images left behind by Home Assistant updates. Skipped while the container is down (backup, restart):
+        # its --rm container is gone then, so prune -a would also remove the current image.
+        systemd.services.podman-image-prune = {
+          description = "Remove unused Podman images";
+          after = [ "podman-homeassistant.service" ];
+          serviceConfig.Type = "oneshot";
+          script = ''
+            if ${systemctl} is-active --quiet podman-homeassistant.service; then
+              ${config.virtualisation.podman.package}/bin/podman image prune --all --force
+            fi
+          '';
+        };
+        systemd.timers.podman-image-prune = {
+          wantedBy = [ "timers.target" ];
+          timerConfig = {
+            OnCalendar = "monthly";
+            Persistent = true;
+          };
+        };
+
         environment.systemPackages = [ installSecret ];
         security.sudo.extraRules = [
           {
@@ -215,8 +241,7 @@ in
         services.restic.backups.home-assistant = {
           initialize = true;
           inherit (cfg.backup) repositoryFile passwordFile;
-          # "-": systemd ignores the file if it is missing.
-          environmentFile = "-${cfg.backup.environmentFile}";
+          inherit (cfg.backup) environmentFile;
           # DynamicUser services keep their state under /var/lib/private.
           paths = [
             cfg.configDir
@@ -237,10 +262,16 @@ in
             "--keep-monthly 12"
           ];
         };
-        systemd.services.restic-backups-home-assistant.unitConfig.ConditionPathExists = [
-          cfg.backup.repositoryFile
-          cfg.backup.passwordFile
-        ];
+        systemd.services.restic-backups-home-assistant = {
+          # Also exported by the restic-home-assistant wrapper.
+          environment.GOOGLE_APPLICATION_CREDENTIALS = cfg.backup.gcsKeyFile;
+          unitConfig.ConditionPathExists = [
+            cfg.backup.repositoryFile
+            cfg.backup.passwordFile
+            cfg.backup.environmentFile
+            cfg.backup.gcsKeyFile
+          ];
+        };
       })
 
       # Host requirements from matterjs-server's docs/os_requirements.md.
