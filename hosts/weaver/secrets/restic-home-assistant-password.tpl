@@ -1,1 +1,1 @@
-{{ op://Personal/Home Assistant/Restic Backups/password }}
+{{ op://Personal/Weaver/Restic Backups/password }}

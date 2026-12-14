@@ -1,1 +1,1 @@
-{{ op://Personal/Home Assistant/Restic Backups/service-account-key-json }}
+{{ op://Personal/Weaver/Restic Backups/service-account-key-json }}

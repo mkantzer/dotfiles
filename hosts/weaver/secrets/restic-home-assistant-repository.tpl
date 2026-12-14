@@ -1,1 +1,1 @@
-gs:{{ op://Personal/Home Assistant/Restic Backups/bucket }}:/homeAsstPi
+gs:{{ op://Personal/Weaver/Restic Backups/bucket }}:/homeAsstPi

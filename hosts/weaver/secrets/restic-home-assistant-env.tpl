@@ -1,1 +1,1 @@
-GOOGLE_PROJECT_ID={{ op://Personal/Home Assistant/Restic Backups/gcp-project-id }}
+GOOGLE_PROJECT_ID={{ op://Personal/Weaver/Restic Backups/gcp-project-id }}

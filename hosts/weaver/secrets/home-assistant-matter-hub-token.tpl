@@ -1,1 +1,1 @@
-{{ op://Personal/Home Assistant/Matter/hub-token }}
+{{ op://Personal/Weaver/Matter/hub-token }}
