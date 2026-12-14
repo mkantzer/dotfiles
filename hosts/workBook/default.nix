@@ -15,11 +15,6 @@
     workCli.enable = true;
   };
 
-  nix.linux-builder = {
-    enable = true;
-    config.virtualisation.darwin-builder.diskSize = 60 * 1024;
-  };
-
   # Set once at install time; never bump. See `darwin-rebuild changelog`.
   system.stateVersion = 6;
 }
