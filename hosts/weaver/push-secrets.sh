@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
-# Renders secrets/<name>.tpl with the 1Password CLI and installs each on homeAsstPi through
+# Renders secrets/<name>.tpl with the 1Password CLI and installs each on weaver through
 # install-home-assistant-secret (modules/nixos/home-assistant.nix). Rendered values stay in memory.
 #
 # Usage: push-secrets.sh [name ...]   (default: every template; name is the file name without .tpl)
-# PI_HOST overrides the SSH destination (default: homeasstpi).
+# WEAVER_HOST overrides the SSH destination (default: weaver).
 set -euo pipefail
 
-host=${PI_HOST:-homeasstpi}
+host=${WEAVER_HOST:-weaver}
 cd "$(dirname "$0")/secrets"
 
 if [ $# -eq 0 ]; then

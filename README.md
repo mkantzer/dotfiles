@@ -8,7 +8,7 @@ Configuring all my nonsense with [Nix](https://nixos.org): [nix-darwin](https://
 |------------|------------------------------|-------------------------------------|
 | `mikeBook` | nix-darwin, `aarch64-darwin` | Personal laptop                     |
 | `workBook` | nix-darwin, `aarch64-darwin` | Work laptop; adds the work features |
-| `homeAsstPi` | NixOS, `aarch64-linux`     | Raspberry Pi 4 running Home Assistant; see [its README](hosts/homeAsstPi/README.md) |
+| `weaver`   | NixOS, `x86_64-linux`        | Home server: Home Assistant and the UniFi Network application; see [its README](hosts/weaver/README.md) |
 
 ## Everyday commands
 
@@ -20,7 +20,7 @@ nix flake update --flake ~/.config/dotfiles              # update inputs
 nix fmt                                                  # format (nixfmt)
 ```
 
-`--flake <path>` picks the configuration whose name matches the machine's hostname. Use `--flake <path>#<host>` when it doesn't match yet (first install). The fish aliases `drb`, `drs`, `nrb`, `nrs` and `flakeup` wrap these. `homeasstdrb` / `homeasstdrs` build / switch `homeAsstPi` from any host; off the Pi, `homeasstdrs` deploys over SSH to `$PI_HOST` (default `homeasstpi`).
+`--flake <path>` picks the configuration whose name matches the machine's hostname. Use `--flake <path>#<host>` when it doesn't match yet (first install). The fish aliases `drb`, `drs`, `nrb`, `nrs` and `flakeup` wrap these. `weaverdrb` / `weaverdrs` build / switch `weaver` from any host; elsewhere they build on weaver over SSH (`$WEAVER_HOST`, default `weaver`), and `weaverdrs` activates there.
 
 ## Layout
 

@@ -7,25 +7,27 @@
 let
   flake = "${config.home.homeDirectory}/.config/dotfiles";
 
-  # homeasstdrb / homeasstdrs: build or switch homeAsstPi. On the Pi it rebuilds locally. Elsewhere it builds here
-  # (Macs: on the linux-builder), and `switch` then activates on $PI_HOST over SSH.
-  homeAsstRebuild =
+  # weaverdrb / weaverdrs: build or switch weaver. On weaver it rebuilds locally. Elsewhere it builds on weaver over SSH
+  # ($WEAVER_HOST), since the Macs can't build x86_64-linux, and `switch` activates there.
+  weaverRebuild =
     action:
     let
       sudo = lib.optionalString (action == "switch") "/run/wrappers/bin/sudo ";
-      # --no-reexec: the Pi's own nixos-rebuild is an aarch64-linux binary, which can't run off the Pi.
-      remoteArgs = lib.optionalString (
-        action == "switch"
-      ) ''--target-host "''${PI_HOST:-homeasstpi}" --ask-sudo-password --no-reexec'';
+      # --no-reexec: weaver's own nixos-rebuild is an x86_64-linux binary, which can't run on the Macs.
+      remoteArgs =
+        ''--build-host "$host"''
+        + lib.optionalString (
+          action == "switch"
+        ) " --target-host \"$host\" --ask-sudo-password --no-reexec";
     in
     pkgs.writeShellApplication {
-      name = "homeasstdr${lib.substring 0 1 action}";
+      name = "weaverdr${lib.substring 0 1 action}";
       text = ''
-        flake="${flake}#homeAsstPi"
-        host=$(uname -n)
-        if [ "''${host,,}" = homeasstpi ]; then
+        flake="${flake}#weaver"
+        if [ "$(uname -n)" = weaver ]; then
           ${sudo}nixos-rebuild ${action} --flake "$flake" "$@"
         else
+          host=''${WEAVER_HOST:-weaver}
           ${lib.getExe pkgs.nixos-rebuild-ng} ${action} --flake "$flake" ${remoteArgs} "$@"
         fi
       '';
@@ -33,7 +35,7 @@ let
 in
 {
   home.sessionPath = [ "${config.home.homeDirectory}/.krew/bin" ];
-  home.packages = map homeAsstRebuild [
+  home.packages = map weaverRebuild [
     "build"
     "switch"
   ];

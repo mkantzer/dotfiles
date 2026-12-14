@@ -36,7 +36,7 @@ let
   ++ lib.optional cfg.matterHub.enable "home-assistant-matter-hub.service";
   systemctl = "${config.systemd.package}/bin/systemctl";
 
-  # Secret name → target file and the unit to restart after writing it. hosts/homeAsstPi/push-secrets.sh renders
+  # Secret name → target file and the unit to restart after writing it. hosts/weaver/push-secrets.sh renders
   # secrets/<name>.tpl from 1Password and pipes it to this helper over SSH.
   secretTargets = {
     "secrets.yaml" = {

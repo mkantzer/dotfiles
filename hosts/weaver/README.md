@@ -1,6 +1,7 @@
-# homeAsstPi
+# weaver
 
-Raspberry Pi 4 running Home Assistant as the hub for the house. Apple Home and Google Home are the everyday apps.
+AMD Ryzen tower (ASRock AB350 Pro4, GTX 1050 Ti) running Home Assistant as the hub for the house, and the UniFi
+Network application. Apple Home and Google Home are the everyday apps.
 
 - [§1 Overview](#1-overview)
 - [§2 Install](#2-install)
@@ -20,52 +21,63 @@ Raspberry Pi 4 running Home Assistant as the hub for the house. Apple Home and G
 | Matter server (matterjs-server) | `matterjs-server` | 5580, localhost | `/var/lib/private/matterjs-server` |
 | Matter Hub (bridge to Apple/Google) | `home-assistant-matter-hub` | 5540; UI 8482, firewalled | `/var/lib/private/home-assistant-matter-hub` |
 | Backup (restic, 03:30) | `restic-backups-home-assistant` | — | — |
+| UniFi Network application (with MongoDB) | `unifi` | UI 8443; devices 8080, 3478/udp, 10001/udp | `/var/lib/unifi` |
 
 Nix declares the OS, services, `configuration.yaml` and the YAML packages in `home-assistant/`. Everything set in the
 Home Assistant UI (integrations, devices, users, dashboards) and the Matter pairings is state, covered by backups only.
 
 ## 2. Install
 
-Requirements: Ethernet on the same LAN/VLAN as the Apple TV and Hue Bridge (Matter discovery doesn't cross VLANs); a
-USB SSD rather than an SD card.
+Requirements: Ethernet on the same LAN/VLAN as the Apple TV, Hue Bridge and UniFi devices (Matter and UniFi discovery
+don't cross VLANs).
 
-On a Mac with `nix.linux-builder.enable`, build and flash the image (it has the 1Password SSH key for `mk5r`):
+BIOS: UEFI boot; Advanced → AMD CBS → Power Supply Idle Control → Typical Current Idle (prevents idle freezes on Ryzen
+1000/2000). Keep the graphics card in: these CPUs have no integrated graphics.
+
+Boot the NixOS minimal installer from USB, then at its console (the disk is erased; check its name with `lsblk`):
 
 ```bash
-nix build .#packages.aarch64-linux.homeAsstPi-sdImage
-diskutil list external   # find /dev/diskN; it is erased
-diskutil unmountDisk /dev/diskN && sudo /bin/dd if="$(echo result/sd-image/*.img)" of=/dev/rdiskN bs=4m && diskutil eject /dev/diskN
+sudo parted -s /dev/nvme0n1 -- mklabel gpt mkpart boot fat32 1MiB 1GiB set 1 esp on mkpart nixos ext4 1GiB 100%
+sudo mkfs.fat -F 32 -n boot /dev/nvme0n1p1
+sudo mkfs.ext4 -L nixos /dev/nvme0n1p2
+sudo mount /dev/disk/by-label/nixos /mnt
+sudo mount --mkdir -o umask=077 /dev/disk/by-label/boot /mnt/boot
+sudo nixos-install --flake github:mkantzer/dotfiles#weaver --no-root-passwd
+sudo nixos-enter --root /mnt -c 'passwd mk5r'
 ```
 
-Boot the Pi, then:
+Reboot, then from a Mac (the 1Password SSH key is authorized for `mk5r`):
 
 ```bash
-ssh mk5r@homeasstpi   # or its IP
-sudo passwd mk5r      # the image's sudo needs no password until the first rebuild
+ssh weaver   # or its IP
 git clone https://github.com/mkantzer/dotfiles.git ~/.config/dotfiles
 ```
 
-Add a DHCP reservation for the Pi on the router.
+The first switch builds MongoDB from source (unfree, so not in the binary cache), which takes a while. Add a DHCP
+reservation for weaver on the router.
 
 ## 3. Home Assistant setup
 
 Done in the apps and the UI; not in Nix.
 
-1. Onboard at `http://homeasstpi:8123`.
+1. Onboard at `http://weaver:8123`.
 2. Companion app on an iPhone: send the Apple Thread credentials to Home Assistant, so it can use the Apple TV as
    border router. [U] Option name unverified.
 3. Add the Matter integration with server `ws://localhost:5580/ws`.
 4. Create a long-lived access token (Profile → Security), save it in 1Password, push it:
-   `hosts/homeAsstPi/push-secrets.sh home-assistant-matter-hub-token`.
+   `hosts/weaver/push-secrets.sh home-assistant-matter-hub-token`.
 5. Add Hue (factory-reset the house's bridge first), Nest, Abode, Roborock and VeSync.
-6. Open the Hub UI (`ssh -L 8482:localhost:8482 homeasstpi`, then `http://localhost:8482`). Create one bridge on port
+6. Open the Hub UI (`ssh -L 8482:localhost:8482 weaver`, then `http://localhost:8482`). Create one bridge on port
    5540, excluding devices already shared over Matter. Pair it in Apple Home and Google Home.
 7. Pair Matter devices in Home Assistant first, then share them to Apple Home and Google Home.
 8. Household members join Apple Home and Google Home. Only automation authors need Home Assistant accounts (admin).
 
+UniFi: open `https://weaver:8443` (self-signed certificate) and run the setup wizard. Devices on the same LAN appear for
+adoption. For others, SSH to the device and run `set-inform http://weaver:8080/inform`.
+
 ## 4. Secrets
 
-Values live in 1Password and on the Pi only. `secrets/<name>.tpl` holds 1Password references; `push-secrets.sh` (run
+Values live in 1Password and on weaver only. `secrets/<name>.tpl` holds 1Password references; `push-secrets.sh` (run
 on a Mac) renders them with `op inject` and pipes each over SSH to `install-home-assistant-secret`, which writes the
 target (mode 600) and restarts the unit that reads it. `mk5r` may run that helper via `sudo` without a password.
 
@@ -79,11 +91,10 @@ target (mode 600) and restarts the unit that reads it. `mk5r` may run that helpe
 | `secrets.yaml` | `/var/lib/home-assistant/secrets.yaml` | `podman-homeassistant` |
 
 ```bash
-hosts/homeAsstPi/push-secrets.sh                 # all templates
-hosts/homeAsstPi/push-secrets.sh secrets.yaml    # only these; PI_HOST=<address> overrides the host
+hosts/weaver/push-secrets.sh                 # all templates
+hosts/weaver/push-secrets.sh secrets.yaml    # only these; WEAVER_HOST=<address> overrides the host
 ```
 
-- Replace the `<vault>` and `homeAsstPi-*` placeholders in the templates before the first push.
 - Rotate: change the value in 1Password, push. New target: add it to `secretTargets` in
   `modules/nixos/home-assistant.nix`, rebuild, add the template.
 - `op inject` resolves `op://` references anywhere, including comments.
@@ -95,8 +106,8 @@ Nightly at 03:30, restic backs up the three state directories in §1 to a GCS bu
 Home Assistant and the Matter services stop while it runs. It is skipped until all four restic secrets are pushed.
 
 1. In GCP: a bucket, and a service account with Storage Object Admin on it; create a JSON key.
-2. In 1Password, item `homeAsstPi-restic`: `bucket`, `gcp-project-id`, `gcs-key` (the JSON) and a generated
-   `password`. The repository path inside the bucket is `/homeAsstPi`.
+2. In 1Password, item `Home Assistant`, section `Restic Backups`: `bucket`, `gcp-project-id`,
+   `service-account-key-json` and a generated `password`. The repository path inside the bucket is `/homeAsstPi`.
 3. Push the four `restic-home-assistant-*` templates, by name or with all others (§4).
 4. First run, which creates the repository:
 
@@ -105,11 +116,13 @@ sudo systemctl start restic-backups-home-assistant
 sudo restic-home-assistant snapshots
 ```
 
+UniFi state (`/var/lib/unifi`) is not in this backup. Use UniFi's own scheduled backups (Settings → System → Backups).
+
 ## 6. Day-to-day
 
 ```bash
-git -C ~/.config/dotfiles pull && sudo nixos-rebuild switch --flake ~/.config/dotfiles   # apply repo changes
-journalctl -u podman-homeassistant -f                                                     # logs (any unit in §1)
+weaverdrs                                # apply repo changes: on weaver, or from a Mac (builds and activates on weaver)
+journalctl -u podman-homeassistant -f    # logs (any unit in §1)
 ```
 
 - YAML packages: one topic per file in `home-assistant/`; a rebuild restarts Home Assistant. Package automations are
@@ -123,7 +136,7 @@ journalctl -u podman-homeassistant -f                                           
 |---|---|
 | Monthly | Home Assistant image; flake inputs; check last backup and `restic check` |
 | Twice a year | Restore test; read NixOS release notes (restic, Podman, networkd, home-automation modules) |
-| Yearly | Pi bootloader EEPROM (`rpi-eeprom-update`, not done by NixOS), SSD health (`smartctl`) |
+| Yearly | Motherboard BIOS, SSD health (`smartctl`) |
 
 Home Assistant: read the release's backward-incompatible changes, back up, then set `my.homeAssistant.image` to
 `ghcr.io/home-assistant/home-assistant:<version>@<digest>` and rebuild. Get the digest with:
@@ -135,7 +148,8 @@ nix run nixpkgs#crane -- digest ghcr.io/home-assistant/home-assistant:<version>
 Rolling back the image after a database schema change needs the pre-update snapshot (§8).
 
 Flake inputs: `nix flake update` affects every host, including the Macs; build each before committing. The Matter
-server and Hub versions come from nixpkgs (Home Assistant needs matterjs-server ≥ 1.4.0). Roll back with
+server, Hub and UniFi versions come from nixpkgs (Home Assistant needs matterjs-server ≥ 1.4.0); a MongoDB update
+rebuilds it from source. Roll back with
 `sudo nixos-rebuild switch --rollback`. Never change `system.stateVersion` or `my.user.homeStateVersion`.
 
 Old Home Assistant images are removed monthly (`podman-image-prune.timer`).
@@ -163,3 +177,5 @@ Matter devices and the Hub token keep working; nothing needs re-pairing.
 | No recent snapshot / "condition failed" | Restic repository or password not pushed (§5) |
 | Home Assistant down around 03:30 | Expected during the backup |
 | YAML change has no effect | Config errors in the log; Settings → System → Repairs |
+| Freezes when idle | BIOS Power Supply Idle Control (§2) |
+| UniFi device not adopting | Same LAN as weaver; else `set-inform` (§3); ports 8080 and 10001/udp |
