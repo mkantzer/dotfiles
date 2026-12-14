@@ -13,6 +13,18 @@
   # AMD microcode and NIC firmware (Realtek r8169).
   hardware.enableRedistributableFirmware = true;
 
+  # Wake-on-LAN (magic packet) on the onboard NIC, matched by driver so the interface name doesn't matter. A matching
+  # .link file replaces 99-default.link, so its naming policies are repeated here.
+  systemd.network.links."40-onboard-wol" = {
+    matchConfig.Driver = "r8169";
+    linkConfig = {
+      NamePolicy = "keep kernel database onboard slot path";
+      AlternativeNamesPolicy = "database onboard slot path mac";
+      MACAddressPolicy = "persistent";
+      WakeOnLan = "magic";
+    };
+  };
+
   fileSystems."/" = {
     device = "/dev/disk/by-label/nixos";
     fsType = "ext4";

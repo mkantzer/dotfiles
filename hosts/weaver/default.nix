@@ -1,4 +1,4 @@
-# AMD Ryzen tower (ASRock AB350 Pro4) home server: Home Assistant and the UniFi Network application.
+# AMD Ryzen 5 2600 home server: Home Assistant and the UniFi Network application.
 {
   imports = [ ./hardware-configuration.nix ];
 
