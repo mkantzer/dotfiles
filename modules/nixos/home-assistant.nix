@@ -232,9 +232,17 @@ in
           inherit (cfg.matterHub) accessTokenFile;
           settings.homeAssistantUrl = "http://localhost:8123";
         };
-        # The token can only be created in the HA UI after onboarding.
-        systemd.services.home-assistant-matter-hub.unitConfig.ConditionPathExists =
-          cfg.matterHub.accessTokenFile;
+        systemd.services.home-assistant-matter-hub = {
+          # The token can only be created in the HA UI after onboarding.
+          unitConfig.ConditionPathExists = cfg.matterHub.accessTokenFile;
+          # The Hub exits when Home Assistant is unreachable, as it is while the container starts.
+          wants = [ "podman-homeassistant.service" ];
+          after = [ "podman-homeassistant.service" ];
+          serviceConfig = {
+            Restart = "on-failure";
+            RestartSec = 30;
+          };
+        };
       })
 
       (lib.mkIf cfg.backup.enable {

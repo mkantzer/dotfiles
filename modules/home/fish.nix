@@ -27,7 +27,8 @@ let
         if [ "$(uname -n)" = weaver ]; then
           ${sudo}nixos-rebuild ${action} --flake "$flake" "$@"
         else
-          host=''${WEAVER_HOST:-weaver}
+          # With the user in it, the sudo prompt reads "password for mk5r@weaver".
+          host=''${WEAVER_HOST:-${config.home.username}@weaver}
           ${lib.getExe pkgs.nixos-rebuild-ng} ${action} --flake "$flake" ${remoteArgs} "$@"
         fi
       '';

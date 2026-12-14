@@ -20,7 +20,7 @@ nix flake update --flake ~/.config/dotfiles              # update inputs
 nix fmt                                                  # format (nixfmt)
 ```
 
-`--flake <path>` picks the configuration whose name matches the machine's hostname. Use `--flake <path>#<host>` when it doesn't match yet (first install). The fish aliases `drb`, `drs`, `nrb`, `nrs` and `flakeup` wrap these. `weaverdrb` / `weaverdrs` build / switch `weaver` from any host; elsewhere they build on weaver over SSH (`$WEAVER_HOST`, default `weaver`), and `weaverdrs` activates there.
+`--flake <path>` picks the configuration whose name matches the machine's hostname. Use `--flake <path>#<host>` when it doesn't match yet (first install). The fish aliases `drb`, `drs`, `nrb`, `nrs` and `flakeup` wrap these. `weaverdrb` / `weaverdrs` build / switch `weaver` from any host; elsewhere they build on weaver over SSH (`$WEAVER_HOST`, default `<user>@weaver`), and `weaverdrs` activates there.
 
 ## Layout
 
