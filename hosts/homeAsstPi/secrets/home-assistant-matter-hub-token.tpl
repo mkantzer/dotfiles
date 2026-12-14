@@ -1,1 +1,1 @@
-{{ op://Personal/Home Assistant/Matter/hub-token-tmp-until-actually-generated }}
+{{ op://Personal/Home Assistant/Matter/hub-token }}

@@ -20,7 +20,7 @@ nix flake update --flake ~/.config/dotfiles              # update inputs
 nix fmt                                                  # format (nixfmt)
 ```
 
-`--flake <path>` picks the configuration whose name matches the machine's hostname. Use `--flake <path>#<host>` when it doesn't match yet (first install). The fish aliases `drb`, `drs`, `nrb`, `nrs` and `flakeup` wrap these.
+`--flake <path>` picks the configuration whose name matches the machine's hostname. Use `--flake <path>#<host>` when it doesn't match yet (first install). The fish aliases `drb`, `drs`, `nrb`, `nrs` and `flakeup` wrap these. `homeasstdrb` / `homeasstdrs` build / switch `homeAsstPi` from any host; off the Pi, `homeasstdrs` deploys over SSH to `$PI_HOST` (default `homeasstpi`).
 
 ## Layout
 

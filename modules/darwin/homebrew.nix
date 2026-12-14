@@ -41,7 +41,7 @@
         "visual-studio-code"
         "iterm2"
         "mimestream"
-        "etcher"
+        "balenaetcher"
         "discord"
         "google-chrome"
         "google-drive"
