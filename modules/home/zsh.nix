@@ -82,8 +82,8 @@ in
     };
 
     # The loop in fish.nix's shellInit, for the same nix-darwin $PATH ordering issue.
-    # Login shells only, so nested shells (nix-shell, nix develop) keep their $PATH.
-    profileExtra = ''
+    # Login shells only, so nested shells (nix-shell, nix develop) keep their $PATH. macOS only, as in fish.nix.
+    profileExtra = lib.mkIf pkgs.stdenv.hostPlatform.isDarwin ''
       typeset -U path
       (( ''${path[(Ie)/usr/local/bin]} )) || path=(/usr/local/bin $path)
       path=(

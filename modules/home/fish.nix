@@ -107,8 +107,9 @@ in
     };
 
     # Runs before loginShellInit and interactiveShellInit.
-    # The loop works around $PATH ordering on nix-darwin: https://github.com/LnL7/nix-darwin/issues/122
-    shellInit = ''
+    # Works around $PATH ordering on nix-darwin: https://github.com/LnL7/nix-darwin/issues/122
+    # NixOS already orders $PATH correctly; this would put sw/bin ahead of /run/wrappers/bin (setuid sudo).
+    shellInit = lib.mkIf pkgs.stdenv.hostPlatform.isDarwin ''
       for p in /run/current-system/sw/bin
         if not contains $p $fish_user_paths
           set -g fish_user_paths $p $fish_user_paths
