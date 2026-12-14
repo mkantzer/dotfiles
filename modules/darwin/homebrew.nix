@@ -51,7 +51,7 @@
         "notion"
         "pocket-casts"
         "prusaslicer"
-        "raspberry-pi-imager"
+        # "raspberry-pi-imager"
         "rocket"
         "rodecaster"
         "spotify"

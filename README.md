@@ -8,6 +8,7 @@ Configuring all my nonsense with [Nix](https://nixos.org): [nix-darwin](https://
 |------------|------------------------------|-------------------------------------|
 | `mikeBook` | nix-darwin, `aarch64-darwin` | Personal laptop                     |
 | `workBook` | nix-darwin, `aarch64-darwin` | Work laptop; adds the work features |
+| `weaver`   | NixOS, `x86_64-linux`        | Home server: Home Assistant and the UniFi Network application; see [its README](hosts/weaver/README.md) |
 
 ## Everyday commands
 
@@ -19,7 +20,7 @@ nix flake update --flake ~/.config/dotfiles              # update inputs
 nix fmt                                                  # format (nixfmt)
 ```
 
-`--flake <path>` picks the configuration whose name matches the machine's hostname. Use `--flake <path>#<host>` when it doesn't match yet (first install). The fish aliases `drb`, `drs`, `nrb`, `nrs` and `flakeup` wrap these.
+`--flake <path>` picks the configuration whose name matches the machine's hostname. Use `--flake <path>#<host>` when it doesn't match yet (first install). The fish aliases `drb`, `drs`, `nrb`, `nrs` and `flakeup` wrap these. `weaverdrb` / `weaverdrs` build / switch `weaver` from any host; elsewhere they build on weaver over SSH (`$WEAVER_HOST`, default `weaver`), and `weaverdrs` activates there.
 
 ## Layout
 
@@ -80,6 +81,10 @@ To switch a feature off, delete its line or set it to `false`. Then rebuild.
 | `my.firefox.enable`  | both      | Firefox, managed by home-manager                                                                                                   |
 | `my.fonts.enable`    | both      | System-wide fonts (Fira Code Nerd Font, JetBrains Mono, emoji, …)                                                                  |
 | `my.homebrew.enable` | macOS     | Homebrew via nix-homebrew, with the cask and brew lists                                                                            |
+| `my.homeAssistant.enable` | NixOS | Home Assistant in a Podman container, with Nix-managed `configuration.yaml` and YAML packages |
+| `my.homeAssistant.matterServer.enable` | NixOS | Matter server (matterjs-server) for Home Assistant, with the host networking Thread needs |
+| `my.homeAssistant.matterHub.enable` | NixOS | Matter Hub: Home Assistant devices bridged to Apple Home and Google Home |
+| `my.homeAssistant.backup.enable` | NixOS | Nightly restic backups of the Home Assistant and Matter state |
 | `my.k8s.enable`      | both      | helmfile and the `kcy` / `kce` fish helpers                                                                                        |
 | `my.kitty.enable`    | both      | kitty terminal and its config                                                                                                      |
 | `my.openscad.enable` | both      | OpenSCAD                                                                                                                           |

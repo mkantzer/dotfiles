@@ -70,8 +70,9 @@
         workBook = mkDarwin "workBook" "aarch64-darwin";
       };
 
-      # e.g. someBox = mkNixos "someBox" "x86_64-linux";
-      nixosConfigurations = { };
+      nixosConfigurations = {
+        weaver = mkNixos "weaver" "x86_64-linux";
+      };
 
       formatter = forAllSystems (system: nixpkgs.legacyPackages.${system}.nixfmt);
 

@@ -6,9 +6,39 @@
 }:
 let
   flake = "${config.home.homeDirectory}/.config/dotfiles";
+
+  # weaverdrb / weaverdrs: build or switch weaver. On weaver it rebuilds locally. Elsewhere it builds on weaver over SSH
+  # ($WEAVER_HOST), since the Macs can't build x86_64-linux, and `switch` activates there.
+  weaverRebuild =
+    action:
+    let
+      sudo = lib.optionalString (action == "switch") "/run/wrappers/bin/sudo ";
+      # --no-reexec: weaver's own nixos-rebuild is an x86_64-linux binary, which can't run on the Macs.
+      remoteArgs =
+        ''--build-host "$host"''
+        + lib.optionalString (
+          action == "switch"
+        ) " --target-host \"$host\" --ask-sudo-password --no-reexec";
+    in
+    pkgs.writeShellApplication {
+      name = "weaverdr${lib.substring 0 1 action}";
+      text = ''
+        flake="${flake}#weaver"
+        if [ "$(uname -n)" = weaver ]; then
+          ${sudo}nixos-rebuild ${action} --flake "$flake" "$@"
+        else
+          host=''${WEAVER_HOST:-weaver}
+          ${lib.getExe pkgs.nixos-rebuild-ng} ${action} --flake "$flake" ${remoteArgs} "$@"
+        fi
+      '';
+    };
 in
 {
   home.sessionPath = [ "${config.home.homeDirectory}/.krew/bin" ];
+  home.packages = map weaverRebuild [
+    "build"
+    "switch"
+  ];
 
   programs.fish = {
     enable = true;
@@ -107,8 +137,9 @@ in
     };
 
     # Runs before loginShellInit and interactiveShellInit.
-    # The loop works around $PATH ordering on nix-darwin: https://github.com/LnL7/nix-darwin/issues/122
-    shellInit = ''
+    # Works around $PATH ordering on nix-darwin: https://github.com/LnL7/nix-darwin/issues/122
+    # NixOS already orders $PATH correctly; this would put sw/bin ahead of /run/wrappers/bin (setuid sudo).
+    shellInit = lib.mkIf pkgs.stdenv.hostPlatform.isDarwin ''
       for p in /run/current-system/sw/bin
         if not contains $p $fish_user_paths
           set -g fish_user_paths $p $fish_user_paths
