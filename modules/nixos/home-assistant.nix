@@ -170,8 +170,10 @@ in
             ]
             ++ lib.optional (cfg.packagesDir != null) "${cfg.packagesDir}:/config/packages:ro";
             environment.TZ = config.time.timeZone;
-            # Host networking for mDNS/SSDP discovery and HomeKit.
-            extraOptions = [ "--network=host" ];
+            extraOptions = [
+              "--network=host" # for mDNS/SSDP discovery and HomeKit.
+              "--cap-add=NET_RAW" # DHCP discovery's raw socket
+            ];
           };
         };
 
