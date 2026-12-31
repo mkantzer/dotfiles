@@ -58,6 +58,19 @@ git clone https://github.com/mkantzer/dotfiles.git ~/.config/dotfiles
 The first switch builds MongoDB from source (unfree, so not in the binary cache), which takes a while. Add a DHCP
 reservation for weaver on the router.
 
+Storage HDD (6 TB, mounted at `/mnt/storage`):
+
+- `home-assistant/` is Home Assistant's `/media`
+- `mk5r/` belongs to `mk5r`.
+
+First time preparation:
+
+```bash
+sudo wipefs -a /dev/sda
+nix-shell -p parted --run 'sudo parted -s /dev/sda -- mklabel gpt mkpart storage ext4 1MiB 100%'
+sudo mkfs.ext4 -m 0 -L storage /dev/sda1
+```
+
 ## 3. Home Assistant setup
 
 Done in the apps and the UI; not in Nix.
