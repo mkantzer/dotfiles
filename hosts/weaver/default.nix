@@ -28,6 +28,13 @@
   };
   # UniFi web UI.
   networking.firewall.allowedTCPPorts = [ 8443 ];
+  # Home Assistant's HomeKit Bridge: UI-created entries take ports from 21064 up, one per accessory-mode entry.
+  networking.firewall.allowedTCPPortRanges = [
+    {
+      from = 21064;
+      to = 21070;
+    }
+  ];
 
   system.stateVersion = "26.11";
 }
