@@ -81,7 +81,7 @@ Done in the apps and the UI; not in Nix.
 3. Add the Matter integration with server `ws://localhost:5580/ws`.
 4. Create a long-lived access token (Profile → Security), save it in 1Password, push it:
    `hosts/weaver/push-secrets.sh home-assistant-matter-hub-token`.
-5. Add Hue (factory-reset the house's bridge first), Abode, Roborock and VeSync.
+5. Add Hue, Abode, Roborock and VeSync.
 6. Open the Hub UI (`ssh -L 8482:localhost:8482 weaver`, then `http://localhost:8482`). Create one bridge on port
    5540, excluding devices already shared over Matter. Pair it in Apple Home and Google Home.
 7. Pair Matter devices in Home Assistant first, then share them to Apple Home and Google Home.
