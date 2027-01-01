@@ -4,7 +4,7 @@ input_select:
     icon: mdi:video-input-hdmi
     options:
       - Apple TV
-      - Switch
+      - Nintendo
       - PS5
       - HDMI 4
       - HDMI 5
@@ -62,7 +62,7 @@ automation:
       - action: script.living_room_ir_send
         data:
           slot: >-
-            {{ {'Apple TV': 'Signal1', 'Switch': 'Signal2', 'PS5': 'Signal3',
+            {{ {'Apple TV': 'Signal1', 'Nintendo': 'Signal2', 'PS5': 'Signal3',
                 'HDMI 4': 'Signal4', 'HDMI 5': 'Signal5'}
                [states('input_select.living_room_hdmi_input')] }}
 
@@ -83,3 +83,17 @@ template:
               - action: remote.turn_off
                 target:
                   entity_id: remote.living_room_living_room_google
+
+homekit:
+  - name: Living Room Bridge
+    # Top of the firewall range in hosts/weaver/default.nix; UI-created bridges take ports from 21064 up.
+    port: 21070
+    filter:
+      include_entities:
+        - input_select.living_room_hdmi_input
+        - switch.living_room_tv_power
+    entity_config:
+      input_select.living_room_hdmi_input:
+        name: HDMI Input
+      switch.living_room_tv_power:
+        name: TV Power
